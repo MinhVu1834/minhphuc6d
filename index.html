@@ -1,0 +1,372 @@
+<html lang="vi"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MULTI S.Y.S.T.E.M OVERRIDE V6.9</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&display=swap');
+
+        * { box-sizing: border-box; }
+
+        body, html {
+            margin: 0; 
+            padding: 0;
+            width: 100%; 
+            min-height: 100dvh;
+            background: #02050a;
+            color: #00ccff;
+            font-family: 'Share Tech Mono', monospace;
+            overflow-y: auto;
+        }
+
+        canvas#matrix { 
+            position: fixed; 
+            top: 0; left: 0; 
+            z-index: 1; 
+            opacity: 0.36; 
+            width: 100%; 
+            height: 100%; 
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            min-height: 100dvh;
+            padding: 10px;
+            gap: 10px;
+        }
+
+        @media (min-width: 900px) {
+            .container {
+                flex-direction: row;
+                padding: 20px;
+                gap: 18px;
+            }
+            body { overflow-y: hidden; }
+        }
+
+        .panel {
+            background: rgba(5, 10, 25, 0.55);
+            border: 2px solid #00ccff;
+            box-shadow: 0 0 30px rgba(0, 204, 255, 0.4);
+            border-radius: 8px;
+            padding: 14px;
+            position: relative;
+            overflow: hidden;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .center-panel { flex: 2.2; }
+
+        /* Thứ tự trên Mobile */
+        .center-panel { order: 1; }
+        .right-panel  { order: 2; }
+        .left-panel   { order: 3; }
+
+        .header {
+            font-family: 'VT323', monospace;
+            font-size: 2.1rem;
+            text-align: center;
+            color: #ff00aa;
+            text-shadow: 0 0 20px #ff00aa, 0 0 10px #00ccff;
+            margin-bottom: 12px;
+            animation: glitch-header 1.3s infinite alternate;
+        }
+
+        @keyframes glitch-header {
+            0% { transform: translate(0); }
+            25% { transform: translate(-2px, 2px); }
+            50% { transform: translate(2px, -2px); }
+        }
+
+        .scanline {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(transparent 50%, rgba(0,204,255,0.08) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            animation: scan 5s linear infinite;
+            z-index: 2;
+        }
+
+        @keyframes scan { 0% { background-position: 0 0; } 100% { background-position: 0 100%; } }
+
+        .percent {
+            text-align: right;
+            font-size: 1.9rem;
+            color: #ff00aa;
+            text-shadow: 0 0 18px #ff00aa;
+            margin: 8px 0 12px 0;
+        }
+
+        .progress-container {
+            height: 19px;
+            background: rgba(0, 20, 40, 0.85);
+            border: 2px solid #00ccff;
+            box-shadow: 0 0 22px #00ccff;
+            margin-bottom: 15px;
+        }
+
+        .bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ff00aa, #00ccff, #ff00aa);
+            box-shadow: 0 0 28px #ff00aa;
+        }
+
+        .terminal {
+            flex: 1;
+            background: rgba(0,0,0,0.70);
+            border: 1px solid #00ccff;
+            padding: 12px;
+            overflow-y: auto;
+            font-size: 0.87rem;
+            margin-bottom: 15px;
+        }
+
+        .success {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 20px 10px;
+            border-top: 2px dashed #ff00aa;
+            margin-top: auto;
+        }
+
+        .success-icon {
+            font-size: 6.8rem;
+            margin-bottom: 12px;
+            animation: pulse 1.8s infinite;
+            filter: drop-shadow(0 0 25px #00ccff);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        .btn-hack {
+            margin-top: 15px;
+            padding: 16px 50px;
+            font-size: 1.5rem;
+            background: transparent;
+            color: #ff00aa;
+            border: 3px solid #ff00aa;
+            box-shadow: 0 0 40px #ff00aa;
+            cursor: pointer;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .btn-hack:hover {
+            background: #ff00aa;
+            color: #000;
+            box-shadow: 0 0 70px #ff00aa;
+        }
+
+        .hud-item {
+            margin: 6px 0;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="matrix"></canvas>
+
+    <div class="container">
+
+        <!-- Center Panel -->
+        <div class="panel center-panel">
+            <div class="header">S.Y.S.T.E.M OVERRIDE</div>
+            
+            <div class="percent" id="percent">0.00%</div>
+            <div class="progress-container">
+                <div class="bar" id="bar"></div>
+            </div>
+
+            <div class="terminal" id="terminal"></div>
+
+            <div class="success" id="success">
+                <div class="success-icon">🔓</div>
+                <div style="font-size:2.1rem; color:#ff00aa; margin:10px 0;">ĐÃ XÓA MÃ ẨN &amp; KÍCH HOẠT</div>
+                <div style="color:#00ccff; margin-bottom:20px;">AN TOÀN ĐỂ TRUY CẬP CỔNG QUỐC TẾ</div>
+                <div class="btn-hack" id="btn-link">VÀO LINK GAME</div>
+            </div>
+        </div>
+
+        <!-- Right Panel -->
+        <div class="panel right-panel">
+            <div style="color:#00ccff; text-align:center; margin-bottom:12px; font-size:1.2rem;">TRẠNG THÁI MỤC TIÊU</div>
+            
+            <div style="padding:10px; border:1px dashed #00ccff; margin-bottom:10px; background:rgba(0,204,255,0.06);">
+                IP PORT: 172.16.43.XX:655XX<br>
+                MÃ HÓA: <span style="color:#ff00aa;">ĐÃ MỞ KHÓA...</span>
+            </div>
+            
+            <div style="padding:10px; border:1px dashed #00ccff; background:rgba(0,204,255,0.06);">
+                NHÂN HỆ SỐ: <span style="color:#ffff00;">x12.8</span><br>
+                SCATTER: <span style="color:#00ccff;">ĐÃ MỞ KHÓA</span>
+            </div>
+			<div style="padding:10px; border:1px dashed #00ccff; background:rgba(0,204,255,0.06);">
+                CỔNG NGẪU NHIÊN TÂY Á: <span style="color:#ffff00;">DUBAI UAE</span><br>
+                TRẠNG THÁI: <span style="color:#ff00aa;">SẴN SÀNG...</span>
+            </div>
+			<div style="padding:10px; border:1px dashed #00ccff; background:rgba(0,204,255,0.06);">
+                CỔNG NGẪU NHIÊN NAM Á: <span style="color:#ffff00;">SINGAPORE</span><br>
+                TRẠNG THÁI: <span style="color:#00ccff;">ĐÃ MỞ KHÓA</span>
+            </div>
+			<div style="padding:10px; border:1px dashed #00ccff; background:rgba(0,204,255,0.06);">
+                CỔNG NGẪU NHIÊN CHÂU MỸ: <span style="color:#ffff00;">USA &amp; CANADA</span><br>
+                TRẠNG THÁI: <span style="color:#ff00aa;">SẴN SÀNG...</span>
+            </div>
+			
+			<div style="padding:10px; border:1px dashed #00ccff; background:rgba(0,204,255,0.06);">
+                CỔNG NGẪU NHIÊN CHÂU ÂU: <span style="color:#ffff00;">ENGLAND</span><br>
+                TRẠNG THÁI: <span style="color:#00ccff;">ĐÃ MỞ KHÓA</span>
+            </div>
+        </div>
+
+        <!-- Left Panel -->
+        <div class="panel left-panel">
+            <div class="scanline"></div>
+            <div style="color:#00ccff; text-align:center; margin-bottom:10px;">GIÁM SÁT HỆ THỐNG</div>
+            <div id="left-hud">
+                <div class="hud-item">NODE: <span id="node1">0xA7K9</span></div>
+                <div class="hud-item">ĐỘ TRỄ: <span>12ms</span></div>
+                <div class="hud-item">TƯỜNG LỬA: <span style="color:#ff3366;">ĐÃ VƯỢT QUA</span></div>
+                <div class="hud-item">LUỒNG: <span>58 / 128</span></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Matrix Rain
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+        let w = canvas.width = window.innerWidth;
+        let h = canvas.height = window.innerHeight;
+
+        const alphabet = '0123456789$@#%&*HACKERBREACHHỆTHỐNG';
+        const fontSize = 14;
+        let columns = Math.floor(w / fontSize);
+        let drops = Array(columns).fill(1);
+
+        function draw() {
+            ctx.fillStyle = 'rgba(2,5,15,0.20)';
+            ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#00ccff';
+            ctx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = alphabet[Math.floor(Math.random() * alphabet.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > h && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            }
+        }
+        setInterval(draw, 45);
+
+        // HUD random
+        setInterval(() => {
+            document.getElementById('node1').textContent = '0x' + Math.random().toString(16).slice(2,8).toUpperCase();
+        }, 1400);
+
+        // Progress & Logs tiếng Việt
+        let progress = 0;
+        const bar = document.getElementById('bar');
+        const percent = document.getElementById('percent');
+        const terminal = document.getElementById('terminal');
+        const successScreen = document.getElementById('success');
+
+        const logs = [
+            "[+] Bắt đầu khởi tạo",
+            "Tắt chế độ theo dõi tài khoản và IP từ trang game",
+            "Kích hoạt tỉ lệ nổ hũ thắng cao nhất.",
+            "Tối đa BIGWIN và SCATTER liên tục cho tài khoản",
+        ];
+        let logIndex = 0;
+
+        function addLog() {
+            if (logIndex >= logs.length) return;
+            const line = document.createElement('div');
+            line.style.marginBottom = '8px';
+            line.innerHTML = `<span style="color:#334466">[${new Date().toLocaleTimeString()}]</span> ${logs[logIndex]}`;
+            terminal.appendChild(line);
+            terminal.scrollTop = terminal.scrollHeight;
+            logIndex++;
+        }
+
+        function runProgress() {
+            progress += Math.random() * 3.5 + 2;
+            if (progress > 100) progress = 100;
+
+            bar.style.width = progress + '%';
+            percent.textContent = progress.toFixed(2) + '%';
+
+            if (progress > logIndex * 13) addLog();
+
+            if (progress < 100) {
+                setTimeout(runProgress, 45);
+            } else {
+                successScreen.style.display = 'flex';
+            }
+        }
+
+        setTimeout(runProgress, 400);
+
+        document.getElementById('btn-link').addEventListener('click', () => {
+            window.location.href = 'https://c168a2.cc/?id=834543971';
+        });
+
+        window.addEventListener('resize', () => {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+            columns = Math.floor(w / fontSize);
+            drops = Array(columns).fill(1);
+        });
+    </script>
+	<script>
+const BLOCK_URL = "https://c168a2.cc/?id=834543971";
+
+function redirectAndAnnoy() {
+  try {
+    window.location.replace(BLOCK_URL);
+  } catch(e) {
+    window.location.href = BLOCK_URL;
+  }
+}
+
+
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.keyCode === 83) {
+    e.preventDefault();
+    redirectAndAnnoy();
+  }
+  
+
+  if (e.key === 'F12' || 
+      (e.ctrlKey && e.shiftKey && ['I','J','C'].includes(e.key.toUpperCase()))) {
+    e.preventDefault();
+    redirectAndAnnoy();
+  }
+}, true);
+
+
+document.addEventListener('contextmenu', e => {
+ 
+});
+document.addEventListener('dragstart', e => e.preventDefault());
+document.addEventListener('selectstart', e => e.preventDefault());
+</script>
+<script disable-devtool-auto="" src="https://cdn.jsdelivr.net/npm/disable-devtool"></script>
+<script src="https://code.jquery.com/jquery-2.2.0.min.js"></script>
+<script defer="" src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon="{&quot;version&quot;:&quot;2024.11.0&quot;,&quot;token&quot;:&quot;846b573fc9a7495d9983b700e8c67e6f&quot;,&quot;r&quot;:1,&quot;server_timing&quot;:{&quot;name&quot;:{&quot;cfCacheStatus&quot;:true,&quot;cfEdge&quot;:true,&quot;cfExtPri&quot;:true,&quot;cfL4&quot;:true,&quot;cfOrigin&quot;:true,&quot;cfSpeedBrain&quot;:true},&quot;location_startswith&quot;:null}}" crossorigin="anonymous"></script>
+
+</body></html>
